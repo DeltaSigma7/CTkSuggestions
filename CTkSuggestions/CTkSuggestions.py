@@ -3,9 +3,18 @@ import customtkinter as ctk
 from CTkListbox import *
 
 
+open_suggestions = None
+
 def CTkSuggestions(master, widget, insert_lst):
+    global open_suggestions
     toplvl = None
     listbox = None
+
+    # Close the dropdown of another entry that is still open
+    if open_suggestions is not None:
+        open_suggestions()
+        open_suggestions = None
+
     #display all entries in list after entry
     def suggestions_output(event):
         # Convert entry into lowercase
@@ -31,9 +40,17 @@ def CTkSuggestions(master, widget, insert_lst):
                 # Insert new options to list
                 for item in filtered_options:
                     listbox.insert(ctk.END, item)
+        elif listbox is not None:
+            # Less than 3 signs: remove old suggestions
+            try:
+                listbox.delete(0, ctk.END)
+            except IndexError:
+                pass
              
     def destroy_toplevel(event=None):
         nonlocal toplvl, listbox
+        global open_suggestions
+        open_suggestions = None
 
         # Unbind from widget
         custom_bindings = ["<KeyRelease>", "<Return>", "<Escape>"]
@@ -101,3 +118,9 @@ def CTkSuggestions(master, widget, insert_lst):
     listbox = CTkListbox(toplvl, font=('Calibri', 23, 'bold'))
     listbox.grid(row=0, column=0, sticky="nsew")
     listbox.bind("<<ListboxSelect>>", on_listbox_select)
+
+    open_suggestions = destroy_toplevel
+
+
+# Name used in the README and the PyPI package
+suggestions = CTkSuggestions
